@@ -2007,6 +2007,8 @@ async function dynamicMerchantFeed(request,env){
     .replace(/<g:brand>[^<]*<\/g:brand>/,"<g:brand>"+xmlEscapeText(p.brand||"VALENZA")+"</g:brand>");
    if(desc)out=out.replace(/<g:description>[\s\S]*?<\/g:description>/,"<g:description>"+xmlEscapeText(desc)+"</g:description>");
    if(imageUrl)out=out.replace(/<g:image_link>[^<]*<\/g:image_link>/,"<g:image_link>"+xmlEscapeText(imageUrl)+"</g:image_link>");
+   // Existing manufacturer photo of the exact GTIN, distinct from the main box-and-bottle image.
+   if(id==="armaf-club-de-nuit-elite"&&gtin==="6295199829110"&&imageUrl==="https://www.valenzaparfums.com.br/produto-img/club-de-nuit-elite-caixa-frasco.jpg"&&!out.includes("<g:additional_image_link>"))out=out.replace("</item>","<g:additional_image_link>https://www.valenzaparfums.com.br/produto-img/club-de-nuit-elite.jpg</g:additional_image_link></item>");
    // Clarify this gourmand fragrance as a perfume; avoid algorithmic category confusion.
    if(id==="tiramisu-coco"){
     out=out.replace(/<g:title>[^<]*<\/g:title>/,"<g:title>Perfume Tiramisu Coco Zimaya Eau de Parfum 100ml</g:title>");

@@ -24,6 +24,13 @@ const date=feed.match(/<g:availability_date>([^<]+)</)[1];assert.ok(Date.parse(d
 env.ASSETS.fetch=async()=>new Response(fs.readFileSync('public/perfume/asad/index.html','utf8'),{headers:{'Content-Type':'text/html'}});
 const html=await (await context.page(new Request('https://www.valenzaparfums.com.br/perfume/asad/'),env)).text();
 assert.ok(!html.includes('__VALENZA_'));assert.ok(html.includes(date));assert.ok(html.includes(merchantFulfillment().label));
+context.officialCatalog=async()=>({"armaf-club-de-nuit-elite":{price:299.9,name:"Club de Nuit Elite",brand:"Armaf",type:"EDP 105ml",gtin:"6295199829110",img:"/produto-img/club-de-nuit-elite-caixa-frasco.jpg"}});
+env.ASSETS.fetch=async()=>new Response(fs.readFileSync("public/google-merchant.xml","utf8"));
+const elite=await (await context.feed(new Request("https://www.valenzaparfums.com.br/google-merchant.xml"),env)).text();
+assert.equal((elite.match(/<g:additional_image_link>/g)||[]).length,1);
+assert.ok(elite.includes("<g:additional_image_link>https://www.valenzaparfums.com.br/produto-img/club-de-nuit-elite.jpg</g:additional_image_link>"));
+context.officialCatalog=async()=>({"armaf-club-de-nuit-elite":{price:299.9,name:"Club de Nuit Elite",brand:"Armaf",gtin:"0000000000000",img:"/produto-img/club-de-nuit-elite-caixa-frasco.jpg"}});
+const wrong=await (await context.feed(new Request("https://www.valenzaparfums.com.br/google-merchant.xml"),env)).text();assert.ok(!wrong.includes("<g:additional_image_link>"));
 context.officialCatalog=async()=>{throw new Error('simulated catalog outage')};
 assert.equal((await context.feed(new Request('https://www.valenzaparfums.com.br/google-merchant.xml'),env)).status,503);
 console.log('MERCHANT: datas, feriados, corte, feed e página sincronizados; falha de catálogo não envia dados inválidos.');
