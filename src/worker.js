@@ -2101,7 +2101,7 @@ async function servirAssets(request,env){
 }
 async function consultarEstoque(env){try{await ensureAuthSchema(env);await seedInventory(env);const r=await env.DB.prepare("SELECT product_id,stock FROM inventory WHERE product_id NOT LIKE 'direct-%'").all();return resposta({ok:true,stock:Object.fromEntries((r.results||[]).map(x=>[x.product_id,Number(x.stock)]))})}catch(e){return resposta({ok:false,error:"Não foi possível consultar o estoque."},500)}}
 const AUREA_CATALOG={
-"bareeq-al-dhahab":{"name":"Bareeq Al Dhahab","brand":"Al Wataniah","type":"EDP · 100ml","price":259.9,"weight":0.6,"length":20,"height":12,"width":16},
+"bareeq-al-dhahab":{"name":"Bareeq Al Dhahab","brand":"Al Wataniah","type":"EDP · 100ml","price":299.9,"weight":0.6,"length":20,"height":12,"width":16},
 "watani-purple":{"name":"Watani Purple","brand":"Al Wataniah","type":"EDP · 100ml","price":259.9,"weight":0.6,"length":20,"height":12,"width":16},
 "qaed-al-fursan":{"name":"Qaed Al Fursan","brand":"Lattafa","type":"EDP · 90ml · Unissex","price":279.9,"weight":0.6,"length":20,"height":12,"width":16},
 "hawas":{"name":"Hawas for Him","brand":"Rasasi","type":"EDP · 100ml","price":319.9,"weight":0.6,"length":20,"height":12,"width":16},
