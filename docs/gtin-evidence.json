@@ -719,6 +719,17 @@
       "status": "verified_reference",
       "source_url": "https://nissei.com/py/recomendado/perfume-al-wataniah-sabah-al-ward-sugar-edp-femenino-100ml",
       "verified_on": "2026-12-12"
+    },
+    {
+      "id": "fakhar-black",
+      "name": "Fakhar Black",
+      "brand": "Lattafa",
+      "type": "EDP · 100ml",
+      "gtin": "6291107456058",
+      "status": "verified_reference",
+      "source_url": "https://www.fragrantica.com/perfume/Lattafa-Perfumes/Fakhar-Black-70465.html",
+      "verified_on": "2026-12-12",
+      "note": "GTIN consistente em múltiplas fontes independentes e dígito verificador conferido em 12/12/2026. Não confundir com 6290362340072, do gift set Fakhar."
     }
   ],
   "exceptions": [
