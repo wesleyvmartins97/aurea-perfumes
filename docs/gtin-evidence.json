@@ -774,6 +774,17 @@
       "source_url": "https://www.drogasil.com.br/bareeq-al-dhahab-al-wataniah-eau-de-parfum-100ml-perfume-feminino-1484700.html",
       "verified_on": "2026-12-12",
       "note": "GTIN consistente em múltiplas fontes independentes (Drogasil, Droga Raia, Ponto, Casas Bahia, noon, Oudelier, Jomashop/BeyondStyle) e dígito verificador conferido em 12/12/2026. Bareeq Al Dhahab EDP 100ml original."
+    },
+    {
+      "id": "hawas-black",
+      "name": "Hawas Black",
+      "brand": "Rasasi",
+      "type": "EDP · 100ml",
+      "gtin": "614514331033",
+      "status": "verified_reference",
+      "source_url": "https://www.zattini.com.br/p/perfume-arabe-hawas-black-rasasi-eau-de-parfum-masculino-100ml-incolor-D2O-A005-460",
+      "verified_on": "2026-12-12",
+      "note": "GTIN/EAN 614514331033 (EAN-13 0614514331033) consistente em fontes independentes (Zattini, Netshoes) e dígito verificador conferido em 12/12/2026. Hawas Black EDP masculino 100ml original, distinto de Hawas for Him e Hawas Ice."
     }
   ],
   "exceptions": [

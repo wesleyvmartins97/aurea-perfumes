@@ -2101,6 +2101,7 @@ async function servirAssets(request,env){
 }
 async function consultarEstoque(env){try{await ensureAuthSchema(env);await seedInventory(env);const r=await env.DB.prepare("SELECT product_id,stock FROM inventory WHERE product_id NOT LIKE 'direct-%'").all();return resposta({ok:true,stock:Object.fromEntries((r.results||[]).map(x=>[x.product_id,Number(x.stock)]))})}catch(e){return resposta({ok:false,error:"Não foi possível consultar o estoque."},500)}}
 const AUREA_CATALOG={
+"hawas-black":{"name":"Hawas Black","brand":"Rasasi","type":"EDP · 100ml","price":339.9,"weight":0.6,"length":20,"height":12,"width":16},
 "bareeq-al-dhahab":{"name":"Bareeq Al Dhahab","brand":"Al Wataniah","type":"EDP · 100ml","price":299.9,"weight":0.6,"length":20,"height":12,"width":16},
 "watani-purple":{"name":"Watani Purple","brand":"Al Wataniah","type":"EDP · 100ml","price":259.9,"weight":0.6,"length":20,"height":12,"width":16},
 "qaed-al-fursan":{"name":"Qaed Al Fursan","brand":"Lattafa","type":"EDP · 90ml · Unissex","price":279.9,"weight":0.6,"length":20,"height":12,"width":16},
@@ -2358,6 +2359,10 @@ env.DB.prepare("INSERT OR REPLACE INTO inventory_meta(key,value,updated_at) VALU
  env.DB.prepare("INSERT INTO inventory(product_id,stock,updated_at) VALUES(?,?,?) ON CONFLICT(product_id) DO NOTHING").bind("bareeq-al-dhahab",100,now),
  env.DB.prepare("INSERT INTO product_settings(product_id,unit_cost,updated_at) VALUES(?,?,?) ON CONFLICT(product_id) DO NOTHING").bind("bareeq-al-dhahab",145.5,now),
  env.DB.prepare("INSERT OR REPLACE INTO inventory_meta(key,value,updated_at) VALUES('catalog-stock-v27-bareeq-al-dhahab-20261212','100',?)").bind(now)
+])}const stockV28=completedInventoryMigrations.has('catalog-stock-v28-hawas-black-20261212');if(!stockV28){await env.DB.batch([
+ env.DB.prepare("INSERT INTO inventory(product_id,stock,updated_at) VALUES(?,?,?) ON CONFLICT(product_id) DO NOTHING").bind("hawas-black",100,now),
+ env.DB.prepare("INSERT INTO product_settings(product_id,unit_cost,updated_at) VALUES(?,?,?) ON CONFLICT(product_id) DO NOTHING").bind("hawas-black",204.3,now),
+ env.DB.prepare("INSERT OR REPLACE INTO inventory_meta(key,value,updated_at) VALUES('catalog-stock-v28-hawas-black-20261212','100',?)").bind(now)
 ])}const doneV3=completedInventoryMigrations.has('catalog-cleanup-v3');if(!doneV3){await env.DB.prepare("DELETE FROM inventory WHERE product_id IN ('body-cream-yara','musamam','fakhar-rose-banner')").run();await env.DB.prepare("INSERT OR REPLACE INTO inventory_meta(key,value,updated_at) VALUES('catalog-cleanup-v3','ok',?)").bind(now).run()}}
 async function canonicalItems(raw,env){return vdcCanonicalItems(raw,env,canonicalItemsOriginal)}
 async function canonicalItemsOriginal(raw,env){if(!Array.isArray(raw)||!raw.length)throw new Error("Carrinho vazio");const catalog=await officialCatalog(env),promoMap=await activeProductPromotionMap(env);return raw.map(x=>{const id=String(x.id||""),p=catalog[id],n=Number(x.qty);if(!p||p.offer===false)throw new Error("Produto inválido: "+id);if(!Number.isInteger(n)||n<1||n>10)throw new Error("Quantidade inválida para "+p.name);const regularPrice=Number(p.price),offer=promoMap.get(id),promo=Number(offer?.promo_price),price=offer&&Number.isFinite(promo)&&promo>0&&promo<regularPrice?Number(promo.toFixed(2)):regularPrice,clientPrice=Number(x.price),priceChanged=Number.isFinite(clientPrice)&&Math.abs(clientPrice-price)>0.009;return {id,qty:n,...p,price,regularPrice,promotionId:offer?.id||null,priceChanged,img:String(x.img||"")}})}
