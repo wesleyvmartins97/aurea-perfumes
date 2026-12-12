@@ -752,6 +752,17 @@
       "source_url": "https://www.superdrug.com/fragrance/unisex-perfume/lattafa-qaed-al-fursan-edp-90ml/p/mp-00159641",
       "verified_on": "2026-12-12",
       "note": "GTIN consistente em múltiplas fontes independentes e dígito verificador conferido em 12/12/2026. Não confundir com 6291108739020 (Qaed Al Fursan Unlimited) nem 6290362340645 (Untamed)."
+    },
+    {
+      "id": "watani-purple",
+      "name": "Watani Purple",
+      "brand": "Al Wataniah",
+      "type": "EDP · 100ml",
+      "gtin": "5055810012274",
+      "status": "verified_reference",
+      "source_url": "https://www.bjutip.com/al-wataniah-watani-purple-edp-w-100-ml",
+      "verified_on": "2026-12-12",
+      "note": "GTIN consistente em múltiplas fontes independentes (Bjutip, Jomashop, Época, VV Perfumes) e dígito verificador conferido em 12/12/2026. Watani Purple original feminino 100ml; não confundir com Watani Pink, Noir ou Intense."
     }
   ],
   "exceptions": [
