@@ -709,6 +709,16 @@
         "https://lattafa.com/product/raneen/"
       ],
       "note": "80ml e EAN associados em Jomashop/Easy. Lattafa global confirma 80ML, mas a foto atual e a variante USA mostram 100ml; imagem de 100ml descartada. Usada imagem real Asdaaf 80ml do fornecedor, volume legível na caixa."
+    },
+    {
+      "id": "sabah-sugar",
+      "name": "Sabah Al Ward Sugar",
+      "brand": "Al Wataniah",
+      "type": "EDP · 100ml",
+      "gtin": "5055810099459",
+      "status": "verified_reference",
+      "source_url": "https://nissei.com/py/recomendado/perfume-al-wataniah-sabah-al-ward-sugar-edp-femenino-100ml",
+      "verified_on": "2026-12-12"
     }
   ],
   "exceptions": [
