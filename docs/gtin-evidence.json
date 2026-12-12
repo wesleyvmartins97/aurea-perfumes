@@ -730,6 +730,17 @@
       "source_url": "https://www.fragrantica.com/perfume/Lattafa-Perfumes/Fakhar-Black-70465.html",
       "verified_on": "2026-12-12",
       "note": "GTIN consistente em múltiplas fontes independentes e dígito verificador conferido em 12/12/2026. Não confundir com 6290362340072, do gift set Fakhar."
+    },
+    {
+      "id": "hawas",
+      "name": "Hawas for Him",
+      "brand": "Rasasi",
+      "type": "EDP · 100ml",
+      "gtin": "614514331026",
+      "status": "verified_reference",
+      "source_url": "https://easternperfume.com/rasasi-hawas-edp-3-4-oz-m/",
+      "verified_on": "2026-12-12",
+      "note": "GTIN consistente em múltiplas fontes independentes e dígito verificador conferido em 12/12/2026. Não confundir com 614514333297, do gift set Hawas for Him."
     }
   ],
   "exceptions": [
