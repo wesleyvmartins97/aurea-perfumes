@@ -7,7 +7,7 @@ const end=worker.indexOf('async function ',start+25);
 assert.ok(start>=0&&end>start,'Deve preservar o bootstrap de estoque');
 const source=worker.slice(start,end).trim();
 const keys=[...source.matchAll(/completedInventoryMigrations\.has\('([^']+)'\)/g)].map(m=>m[1]);
-assert.equal(keys.length,23,'Preserve all 23 inventory migration markers');
+assert.equal(keys.length,24,'Preserve all 24 inventory migration markers');
 assert.ok(keys.includes('catalog-stock-v23-fakhar-black-20261212'),'Fakhar Black migration marker required');
 assert.equal(new Set(keys).size,keys.length,'Sem marcadores repetidos');
 assert.match(source,/SELECT key FROM inventory_meta/);
@@ -26,12 +26,14 @@ await seed(env);
 assert.equal(readCount,1,'Uma leitura dos marcadores com todos eles existentes');
 assert.equal(prepareCalls.length,2,'A criação da tabela e uma consulta de marcadores bastam');
 assert.equal(prepareCalls[0].startsWith('CREATE TABLE IF NOT EXISTS inventory_meta'),true);
-const marker='catalog-stock-v23-fakhar-black-20261212';
+for(const [marker,id,cost] of [['catalog-stock-v23-fakhar-black-20261212','fakhar-black',180.25],['catalog-stock-v24-hawas-20261212','hawas',180.78]]) {
+assert.ok(keys.includes(marker));
 let batchCount=0, batches=[], reads=0;
 const mock={DB:{prepare(sql){return {bind(...args){return {sql,args}},async run(){return {meta:{changes:0}}},async all(){assert.equal(sql,'SELECT key FROM inventory_meta');reads++;return {results:keys.filter(k=>k!==marker).map(key=>({key}))}}}},async batch(ops){batchCount++;batches.push(ops);return []}}};
 await seed(mock);
 assert.equal(reads,1);assert.equal(batchCount,1);assert.equal(batches[0].length,3);
-assert.match(batches[0][0].sql,/INSERT INTO inventory/);assert.match(batches[0][0].sql,/ON CONFLICT\(product_id\) DO NOTHING/);assert.deepEqual(batches[0][0].args.slice(0,2),['fakhar-black',100]);
-assert.match(batches[0][1].sql,/INSERT INTO product_settings/);assert.match(batches[0][1].sql,/ON CONFLICT\(product_id\) DO NOTHING/);assert.deepEqual(batches[0][1].args.slice(0,2),['fakhar-black',180.25]);
+assert.match(batches[0][0].sql,/INSERT INTO inventory/);assert.match(batches[0][0].sql,/ON CONFLICT\(product_id\) DO NOTHING/);assert.deepEqual(batches[0][0].args.slice(0,2),[id,100]);
+assert.match(batches[0][1].sql,/INSERT INTO product_settings/);assert.match(batches[0][1].sql,/ON CONFLICT\(product_id\) DO NOTHING/);assert.deepEqual(batches[0][1].args.slice(0,2),[id,cost]);
 assert.ok(batches[0][2].sql.includes(marker));
-console.log('VALENZA: 23 migrations preserved; one D1 read; Fakhar Black migration safe and idempotent.');
+}
+console.log('VALENZA: 24 migrations preserved; one D1 read; Fakhar Black and Hawas migrations safe and idempotent.');
