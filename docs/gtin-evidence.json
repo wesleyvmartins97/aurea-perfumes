@@ -741,6 +741,17 @@
       "source_url": "https://easternperfume.com/rasasi-hawas-edp-3-4-oz-m/",
       "verified_on": "2026-12-12",
       "note": "GTIN consistente em múltiplas fontes independentes e dígito verificador conferido em 12/12/2026. Não confundir com 614514333297, do gift set Hawas for Him."
+    },
+    {
+      "id": "qaed-al-fursan",
+      "name": "Qaed Al Fursan",
+      "brand": "Lattafa",
+      "type": "EDP · 90ml · Unissex",
+      "gtin": "6291107455365",
+      "status": "verified_reference",
+      "source_url": "https://www.superdrug.com/fragrance/unisex-perfume/lattafa-qaed-al-fursan-edp-90ml/p/mp-00159641",
+      "verified_on": "2026-12-12",
+      "note": "GTIN consistente em múltiplas fontes independentes e dígito verificador conferido em 12/12/2026. Não confundir com 6291108739020 (Qaed Al Fursan Unlimited) nem 6290362340645 (Untamed)."
     }
   ],
   "exceptions": [
