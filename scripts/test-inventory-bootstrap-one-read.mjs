@@ -7,7 +7,8 @@ const end=worker.indexOf('async function ',start+25);
 assert.ok(start>=0&&end>start,'Deve preservar o bootstrap de estoque');
 const source=worker.slice(start,end).trim();
 const keys=[...source.matchAll(/completedInventoryMigrations\.has\('([^']+)'\)/g)].map(m=>m[1]);
-assert.equal(keys.length,28,'Preserve all 28 inventory migration markers');
+assert.equal(keys.length,29,'Preserve all 29 inventory migration markers');
+assert.ok(keys.includes('catalog-price-v29-designer-invictus-59090-20261213'),'Invictus price migration marker required');
 assert.ok(keys.includes('catalog-stock-v27-bareeq-al-dhahab-20261212'),'Bareeq Al Dhahab migration marker required');
 assert.ok(keys.includes('catalog-stock-v28-hawas-black-20261212'),'Hawas Black migration marker required');
 assert.ok(keys.includes('catalog-stock-v25-qaed-al-fursan-20261212'),'Qaed Al Fursan migration marker required');
@@ -40,4 +41,12 @@ assert.match(batches[0][0].sql,/INSERT INTO inventory/);assert.match(batches[0][
 assert.match(batches[0][1].sql,/INSERT INTO product_settings/);assert.match(batches[0][1].sql,/ON CONFLICT\(product_id\) DO NOTHING/);assert.deepEqual(batches[0][1].args.slice(0,2),[id,cost]);
 assert.ok(batches[0][2].sql.includes(marker));
 }
-console.log('VALENZA: 28 migrations preserved; one D1 read; Fakhar Black, Hawas, Qaed Al Fursan, Watani Purple, Bareeq Al Dhahab and Hawas Black migrations safe and idempotent.');
+{
+const marker='catalog-price-v29-designer-invictus-59090-20261213';let batchCount=0,batches=[],reads=0;
+const mock={DB:{prepare(sql){return {bind(...args){return {sql,args}},async run(){return {meta:{changes:0}}},async all(){assert.equal(sql,'SELECT key FROM inventory_meta');reads++;return {results:keys.filter(k=>k!==marker).map(key=>({key}))}}}},async batch(ops){batchCount++;batches.push(ops);return []}}};
+await seed(mock);
+assert.equal(reads,1);assert.equal(batchCount,1);assert.equal(batches[0].length,2);
+assert.match(batches[0][0].sql,/INSERT INTO product_settings/);assert.match(batches[0][0].sql,/price_override=excluded\.price_override/);assert.deepEqual(batches[0][0].args.slice(0,3),['designer-invictus',590.9,386.64]);
+assert.ok(batches[0][1].sql.includes(marker));
+}
+console.log('VALENZA: 29 migrations preserved; one D1 read; Fakhar Black, Hawas, Qaed Al Fursan, Watani Purple, Bareeq Al Dhahab and Hawas Black and Invictus price migrations safe and idempotent.');
