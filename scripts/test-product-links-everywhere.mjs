@@ -45,7 +45,7 @@ assert.equal(inCart[0].qty,2);
 assert.ok(subtotalCalled>0);
 
 // A janela continua abrindo o produto sem substituir o botão de comprar.
-const detailCode=section('function detail(id,fromHistory=false)',';function closeDetail(');
+const detailCode=section('let openDetailId=null;function detail(id,fromHistory=false,refreshOnly=false)',';function closeDetail(');
 const detailBox={innerHTML:''},modal={classList:{add:()=>{}}},pushed=[];
 const detailsContext=vm.createContext({
  CATALOG:products,productShareUrl:linkContext.getLink,
@@ -61,6 +61,10 @@ assert.match(detailBox.innerHTML,/Compartilhar pelo WhatsApp/);
 assert.match(detailBox.innerHTML,/add\('armaf-club-de-nuit-elite'\);closeDetail\(\)/);
 assert.equal(pushed[0][0],'detail');
 assert.equal(pushed[0][1],'/perfume/armaf-club-de-nuit-elite/');
+// Refresh de preço redesenha modal aberto sem histórico/foco novos.
+assert.match(html,/detail\(openDetailId,true,true\)/);
+vm.runInContext('detail("armaf-club-de-nuit-elite",true,true)',detailsContext);
+assert.equal(pushed.length,1);
 
 // Comprar deve manter a operação original: adicionar, salvar e abrir o carrinho.
 const buy=section('function buyNow(id){','let accountUser=');
