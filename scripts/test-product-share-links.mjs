@@ -17,7 +17,7 @@ const pick=(start,end)=>{const a=html.indexOf(start);assert.ok(a>=0,start+' ause
 const history=pick('let aureaLayers=[];','// Keep the catalogue view while product details are open.');
 assert.match(history,/function pushLayer\(name,url=location\.href,data=\{\}\)/);
 assert.match(history,/history\.pushState\(\{aureaLayer:name,\.\.\.data\},'',url\)/);
-const detail=pick('function detail(id,fromHistory=false)','let autoShippingTimer=');
+const detail=pick('function detail(id,fromHistory=false,refreshOnly=false)','let autoShippingTimer=');
 assert.match(detail,/pushLayer\('detail','\/perfume\/'\+encodeURIComponent\(p\.id\)\+'\/',\{aureaProductId:p\.id\}\)/);
 assert.match(detail,/if\(fromHistory\)/);
 assert.match(detail,/rememberDetailReturn\(\)/);
