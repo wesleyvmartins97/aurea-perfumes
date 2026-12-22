@@ -4,7 +4,7 @@ import {merchantFulfillment} from './merchant-fulfillment.mjs';
 import {asaasPixEnabled,asaasReady} from './payments/asaas-prod.mjs';
 import {createValenzaAsaasBridge} from './payments/asaas-valenza.mjs';
 const securityHeaders={"Strict-Transport-Security":"max-age=31536000; includeSubDomains","X-Content-Type-Options":"nosniff","X-Frame-Options":"SAMEORIGIN","Content-Security-Policy":"frame-ancestors 'self'","Referrer-Policy":"strict-origin-when-cross-origin","Permissions-Policy":"camera=(), microphone=(), geolocation=(self)"};
-const jsonHeaders={"Content-Type":"application/json; charset=UTF-8","Cache-Control":"no-store","Access-Control-Allow-Origin":"*","Access-Control-Allow-Headers":"Content-Type, Authorization","Access-Control-Allow-Methods":"GET, POST, OPTIONS",...securityHeaders};
+const jsonHeaders={"Content-Type":"application/json; charset=UTF-8","Cache-Control":"no-store","X-Robots-Tag":"noindex, nofollow, noarchive","Access-Control-Allow-Origin":"*","Access-Control-Allow-Headers":"Content-Type, Authorization","Access-Control-Allow-Methods":"GET, POST, OPTIONS",...securityHeaders};
 const asaasBridge=createValenzaAsaasBridge({ensureAuthSchema,guardedPaymentCreate,restorePaymentAttempt,closePaymentAttempt,recordOperationalEvent,recordPaymentStatusEvent,sendOrderOperationalEmail,criarEnvioEnvioEcom,notifyPaidOrder,releaseReservedStock,resposta});
 
 const PRODUCT_IMAGE_SOURCES={
@@ -328,7 +328,8 @@ async function metaEvent(request,env){
   const fbp=metaSafeText(d.fbp,200),fbc=metaSafeText(d.fbc,200);if(fbp)userData.fbp=fbp;if(fbc)userData.fbc=fbc;
   const contentIds=metaSafeList(d.contentIds).map(x=>metaSafeText(x,120)).filter(Boolean);
   const contents=metaSafeList(d.contents).map(x=>({id:metaSafeText(x?.id,120),quantity:Math.max(1,Math.min(99,Number(x?.quantity)||1)),item_price:Math.max(0,Math.min(1000000,Number(x?.item_price)||0))})).filter(x=>x.id);
-  const customData={currency:"BRL",value:Math.max(0,Math.min(1000000,Number(d.value)||0)),content_type:"product"};
+  const metaValue=Math.max(0,Math.min(1000000,Number(d.value)||0)),customData={};
+  if(metaValue>0||contentIds.length||contents.length||eventName==="Purchase"){customData.currency="BRL";customData.value=metaValue;customData.content_type="product"}
   if(contentIds.length)customData.content_ids=contentIds;if(contents.length)customData.contents=contents;
   const orderId=metaSafeText(d.orderId,120);if(orderId)customData.order_id=orderId;
   if(eventName==="Purchase"){

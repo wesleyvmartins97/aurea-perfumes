@@ -26,9 +26,11 @@ order.customer_id='different-customer';assert.equal((await run()).status,404);de
 assert.equal((await run({...base,eventId:'purchase:forged'})).status,400);assert.equal(sent.length,0);
 assert.equal((await run()).status,204);assert.equal(sent.length,1);
 const event=sent[0].payload.data[0];
-assert.equal(event.custom_data.value,227.91);assert.equal(event.custom_data.contents[0].id,'athena');
+assert.equal(event.custom_data.currency,'BRL');assert.equal(event.custom_data.value,227.91);assert.equal(event.custom_data.contents[0].id,'athena');
 assert.equal(event.custom_data.contents[0].quantity,1);assert.equal(event.event_id,'purchase:order-test');
 assert.equal(event.event_source_url,'https://www.valenzaparfums.com.br/');
 assert.equal((await run({...base,eventName:'AddToCart',eventId:'add_to_cart:test-event'})).status,204);
+assert.equal((await run({...base,eventName:'PageView',eventId:'page_view:test-event',orderId:'',value:0,contents:[]})).status,204);
+const pageView=sent.at(-1).payload.data[0];assert.equal(pageView.custom_data.currency,undefined,'PageView CAPI must not send currency without value');assert.equal(pageView.custom_data.value,undefined);assert.equal(pageView.custom_data.content_type,undefined);
 console.log('PASS: CAPI consent, origin, authenticated ownership, approved payment, canonical order value/items, shared purchase ID and URL privacy; no real network or payments');
 sqlite.close();

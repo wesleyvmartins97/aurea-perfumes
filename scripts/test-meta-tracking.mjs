@@ -21,9 +21,11 @@ async function run(consent){
  assert.equal(calls.filter(x=>x[0]==='init').length,1);
  assert.equal(calls.find(x=>x[0]==='init')[1],'1842519260246859');
  assert.equal(calls.filter(x=>x[1]==='PageView').length,1);
+ const pageView=calls.find(x=>x[1]==='PageView');assert.equal(pageView[2].currency,undefined,'PageView must not send currency without value');assert.equal(pageView[2].value,undefined,'PageView must not send a monetary value');
  assert.equal(calls.filter(x=>x[1]==='AddToCart').length,1,'An event waiting for config must be replayed once');
  const add=calls.find(x=>x[1]==='AddToCart'),post=posts.find(x=>x.eventName==='AddToCart');
  assert.equal(add[3].eventID,post.eventId,'Pixel and server share the same occurrence ID');
+ assert.equal(add[2].currency,'BRL');assert.equal(add[2].value,239.90);
  assert.equal(post.value,239.90);assert.equal(post.contentIds[0],'athena');
  assert.equal(post.consent,'granted');assert.equal(post.eventSourceUrl,'https://www.valenzaparfums.com.br/');
  window.valenzaTrackEvent('begin_checkout',{value:239.90});

@@ -106,8 +106,8 @@ function cookieValue(name){
  try{const p=document.cookie.split(';').map(x=>x.trim()).find(x=>x.startsWith(name+'='));return p?decodeURIComponent(p.slice(name.length+1)):''}catch{return ''}
 }
 function metaData(params={}){
- const items=Array.isArray(params.items)?params.items:[],data={currency:'BRL'};
- const value=Math.max(0,Number(params.value)||0);if(value||items.length)data.value=value;
+ const items=Array.isArray(params.items)?params.items:[],data={};
+ const value=Math.max(0,Number(params.value)||0);if(value||items.length){data.currency='BRL';data.value=value}
  if(items.length){
   data.content_ids=items.map(x=>String(x.item_id||'')).filter(Boolean);
   data.contents=items.map(x=>({id:String(x.item_id||''),quantity:Math.max(1,Number(x.quantity||1)),item_price:Math.max(0,Number(x.price||0))})).filter(x=>x.id);
