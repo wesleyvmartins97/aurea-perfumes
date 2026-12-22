@@ -1308,11 +1308,11 @@ async function bootAurea(){
  try{if(cart.length)queueOpportunitySync('cart',{},1800)}catch(e){}
 
  // Preço/estoque/ofertas continuam sendo sincronizados, mas sem bloquear a tela.
- requestAnimationFrame(()=>setTimeout(()=>{
+ setTimeout(()=>{
   refreshProductPromotions({redraw:true}).then(ok=>{
    if(ok)try{syncBannerAvailability()}catch(e){console.error('VALENZA banners',e)}
   }).catch(e=>console.error('VALENZA ofertas',e))
- },0))
+ },0)
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',bootAurea,{once:true});else bootAurea();
 </script>
