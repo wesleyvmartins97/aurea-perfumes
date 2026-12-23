@@ -9,6 +9,12 @@ if(!Array.isArray(catalog)||!catalog.length)throw new Error('CATALOG vazio ou in
 
 const xml=s=>String(s??'').replace(/[<>&"']/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":'&apos;'}[c]));
 const strip=s=>String(s??'').replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim();
+function normalizeDispatchText(value){return String(value??"")
+ .replace(/preparaç[aã]o\s+(?:em\s+|de\s+)?at[ée]\s+10\s+dias\s+[úu]teis\s+antes\s+do\s+prazo\s+da\s+transportadora/gi,m=>(m[0]==="P"?"Postagem":"postagem")+" em até 7 dias úteis após a confirmação do pagamento; o prazo da transportadora começa após a postagem")
+ .replace(/preparaç[aã]o\s*:\s*at[ée]\s+10\s+dias\s+[úu]teis/gi,m=>(m[0]==="P"?"Postagem":"postagem")+": até 7 dias úteis após a confirmação do pagamento")
+ .replace(/preparaç[aã]o\s+(?:em\s+|de\s+)?at[ée]\s+10\s+dias\s+[úu]teis(?:\s+antes\s+da\s+postagem)?/gi,m=>(m[0]==="P"?"Postagem":"postagem")+" em até 7 dias úteis após a confirmação do pagamento")
+ .replace(/preparaç[aã]o\s+(?:em\s+|de\s+)?at[ée]\s+10\s+dias\s+[úu](?:teis|tei|te|t)?(?=["<])/gi,m=>(m[0]==="P"?"Postagem":"postagem")+" em até 7 dias úteis")
+ .replace(/\b10\s+dias\s+[úu]teis\b/gi,"7 dias úteis")}
 const label=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 const catName={feminino:'Feminino',masculino:'Masculino',unissex:'Unissex',decants:'Decants'};
 const collectionName={arabes:'Árabes',designer:'Designer'};
@@ -22,7 +28,7 @@ out+='  <description>Perfumes árabes e fragrâncias selecionadas da VALENZA PAR
 
 for(const p of sellable){
  const title=`${p.name} ${p.brand} ${p.type}`.replace(/\s+/g,' ').trim().slice(0,150);
- const description=strip(`${p.desc||''} ${p.details||''}`).slice(0,5000);
+ const description=normalizeDispatchText(strip(`${p.desc||''} ${p.details||''}`)).slice(0,5000);
  const productType=`Perfumes > ${collectionName[p.collection]||p.collection} > ${catName[p.cat]||p.cat}`;
  out+='  <item>\n';
  out+=`    <g:id>${xml(p.id)}</g:id>\n`;

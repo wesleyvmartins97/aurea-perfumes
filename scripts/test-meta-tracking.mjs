@@ -5,11 +5,11 @@ const source=fs.readFileSync('public/google-commerce.js','utf8');
 async function run(consent){
  const saved=new Map([['valenza_google_consent',consent]]),scripts=[],calls=[],posts=[];
  let resolveMeta;const metaConfig=new Promise(resolve=>resolveMeta=resolve);
- const window={fbq:(...args)=>calls.push(args)};
+ const window={fbq:(...args)=>calls.push(args)},listeners={};
  const context={window,console,URL,Date,Math,JSON,setTimeout,clearTimeout,crypto:{randomUUID:()=> '12345678-1234-1234-1234-123456789012'},navigator:{},
  location:{href:'https://www.valenzaparfums.com.br/',origin:'https://www.valenzaparfums.com.br',hostname:'www.valenzaparfums.com.br',pathname:'/'},
  localStorage:{getItem:k=>saved.get(k)||null,setItem:(k,v)=>saved.set(k,v),removeItem:k=>saved.delete(k)},
- document:{cookie:'',referrer:'',getElementById:()=>({}),createElement:()=>({}),head:{appendChild:s=>scripts.push(s)}},
+ document:{cookie:'',referrer:'',getElementById:()=>({}),createElement:()=>({}),head:{appendChild:s=>scripts.push(s)},addEventListener:(type,fn)=>{listeners[type]=fn}},
  fetch:async(url,options)=>{if(String(url).startsWith('/api/meta/config'))return metaConfig;if(String(url).startsWith('/api/google/config'))return {ok:true,json:async()=>({ok:true,enabled:false})};if(String(url)==='/api/meta/event')posts.push(JSON.parse(options.body));return {ok:true,json:async()=>({ok:true})}}
  };
  vm.runInNewContext(source,context);
@@ -17,7 +17,7 @@ async function run(consent){
  assert.equal(calls.length,0,'No Meta events before config is known');
  resolveMeta({ok:true,json:async()=>({ok:true,enabled:true,pixelId:'1842519260246859'})});
  await new Promise(resolve=>setImmediate(resolve));
- if(consent==='denied'){assert.equal(calls.length,0);assert.equal(posts.length,0);assert.equal(scripts.length,0);return;}
+ if(consent==='denied'){listeners.click({target:{closest:()=>({href:'https://wa.me/5527997962708?text=oi'})}});assert.equal(calls.length,0);assert.equal(posts.length,0);assert.equal(scripts.length,0);return;}
  assert.equal(calls.filter(x=>x[0]==='init').length,1);
  assert.equal(calls.find(x=>x[0]==='init')[1],'1842519260246859');
  assert.equal(calls.filter(x=>x[1]==='PageView').length,1);
@@ -34,6 +34,15 @@ async function run(consent){
  assert.equal(window.valenzaTrackPurchase({transactionId:'simulation-only',value:239.90}),false);
  assert.equal(calls.filter(x=>x[1]==='Purchase').length,1,'A confirmed transaction is emitted once');
  assert.equal(posts.find(x=>x.eventName==='Purchase').eventId,'purchase:simulation-only');
+ // Contact: só wa.me/<número>; share wa.me/?text= nunca conta; sem value/currency.
+ listeners.click({target:{closest:()=>({href:'https://wa.me/?text=Conheca%20este%20perfume'})}});
+ assert.equal(calls.filter(x=>x[1]==='Contact').length,0,'share WhatsApp não é Contact');
+ listeners.click({target:{closest:()=>({href:'https://wa.me/5527997962708?text=Oi'})}});
+ assert.equal(calls.filter(x=>x[1]==='Contact').length,1,'clique wa.me/<número> gera Contact');
+ const contact=calls.find(x=>x[1]==='Contact'),contactPost=posts.find(x=>x.eventName==='Contact');
+ assert.equal(contact[2].value,undefined,'Contact sem value');assert.equal(contact[2].currency,undefined,'Contact sem currency');
+ assert.equal(contact[3].eventID,contactPost.eventId,'Contact Pixel/CAPI mesmo eventID');
+ assert.equal(contactPost.value,0);assert.deepEqual(contactPost.contentIds,[]);
 }
 await run('granted');await run('denied');
-console.log('PASS: Meta consent, delayed config replay, checkout, amounts, shared event IDs and repeated purchase suppression; no real requests');
+console.log('PASS: Meta consent, delayed config replay, checkout, amounts, shared event IDs, repeated purchase suppression and WhatsApp Contact (share excluded, no value/currency); no real requests');

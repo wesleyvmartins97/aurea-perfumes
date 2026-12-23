@@ -15,7 +15,7 @@ export function merchantFulfillment(now=new Date()) {
  const day=new Date(Date.UTC(local.getUTCFullYear(),local.getUTCMonth(),local.getUTCDate(),12));
  // After the account's 14:00 cutoff, processing starts the next business day.
  if(local.getUTCHours()>=14&&businessDay(day))do{day.setUTCDate(day.getUTCDate()+1)}while(!businessDay(day));
- for(let count=0;count<10;){day.setUTCDate(day.getUTCDate()+1);if(businessDay(day))count++;}
+ for(let count=0;count<7;){day.setUTCDate(day.getUTCDate()+1);if(businessDay(day))count++;}
  const iso=day.toISOString().slice(0,10);
  return {availability:'backorder',schemaAvailability:'https://schema.org/BackOrder',date:iso+'T18:00:00-03:00',label:iso.slice(8,10)+'/'+iso.slice(5,7)+'/'+iso.slice(0,4)};
 }
