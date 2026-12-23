@@ -13,7 +13,8 @@ const files={
  privacy:read('public/privacidade/index.html'),
  terms:read('public/termos/index.html'),
  returns:read('public/politica-de-devolucao/index.html'),
- shipping:read('public/envio-e-entrega/index.html')
+ shipping:read('public/envio-e-entrega/index.html'),
+ directCheckout:read('src/direct-checkout.mjs')
 };
 
 const allLegal=[files.privacy,files.terms,files.returns,files.shipping];
@@ -50,7 +51,8 @@ if(!/Fornecedor responsável/i.test(files.home))fail.push('Rodapé sem identific
 if(!/Dúvidas sobre o produto\?/i.test(files.home))fail.push('Home sem bloco de transparência sobre produto/procedência.');
 
 if(!files.terms.includes('7 dias úteis'))fail.push('Termos sem prazo de postagem de 7 dias úteis.');
-if(files.terms.includes('10 dias úteis')||files.shipping.includes('10 dias úteis')||files.home.includes('10 dias úteis'))fail.push('Prazo antigo de 10 dias úteis ainda presente.');
+if(files.terms.includes('10 dias úteis')||files.shipping.includes('10 dias úteis')||files.home.includes('10 dias úteis')||files.directCheckout.includes('10 dias úteis'))fail.push('Prazo antigo de 10 dias úteis ainda presente.');
+if(!files.directCheckout.includes('Postagem em até 7 dias úteis após a confirmação do pagamento'))fail.push('Checkout direto (Instagram) sem postagem em até 7 dias úteis.');
 if(!/postagem em até 7 dias úteis após a confirmação do pagamento/i.test(files.home))fail.push('Home sem postagem em até 7 dias úteis após a confirmação do pagamento.');
 if(!files.home.includes('29700-000')||!files.home.includes('29719-999'))fail.push('Home sem faixa de CEP do frete grátis Colatina.');
 if(!/produto novo e lacrado/i.test(files.home))fail.push('Home sem produto novo e lacrado.');
