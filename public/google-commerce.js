@@ -101,11 +101,12 @@ function internalTrack(name,params={}){
 }
 function trackInternalPageView(){return internalTrack('page_view',{})}
 
-const META_EVENT_MAP={page_view:'PageView',view_item:'ViewContent',add_to_cart:'AddToCart',begin_checkout:'InitiateCheckout',add_payment_info:'AddPaymentInfo',purchase:'Purchase'};
+const META_EVENT_MAP={page_view:'PageView',view_item:'ViewContent',add_to_cart:'AddToCart',begin_checkout:'InitiateCheckout',add_payment_info:'AddPaymentInfo',purchase:'Purchase',contact_whatsapp:'Contact'};
 function cookieValue(name){
  try{const p=document.cookie.split(';').map(x=>x.trim()).find(x=>x.startsWith(name+'='));return p?decodeURIComponent(p.slice(name.length+1)):''}catch{return ''}
 }
 function metaData(params={}){
+ if(params&&params.contact_whatsapp)return {};
  const items=Array.isArray(params.items)?params.items:[],data={};
  const value=Math.max(0,Number(params.value)||0);if(value||items.length){data.currency='BRL';data.value=value}
  if(items.length){
@@ -340,6 +341,18 @@ function installWrappers(){
  wrap('changeQty',orig=>function(id,d){const p=currentCart().find(x=>String(x.id)===String(id))||productById(id);const r=orig.apply(this,arguments);if(p&&Number(d)>0)emit('add_to_cart',{value:Number(p.price||0),items:[item(p,1,p.price)]});else if(p&&Number(d)<0)emit('remove_from_cart',{value:Number(p.price||0),items:[item(p,1,p.price)]});return r});
  wrap('openCart',orig=>function(){const r=orig.apply(this,arguments);const p=cartParams();if(p.items.length)emit('view_cart',p);return r});
 }
+function installWhatsAppContactListener(){
+ if(typeof document==='undefined'||typeof document.addEventListener!=='function')return;
+ document.addEventListener('click',event=>{
+  const link=event.target&&typeof event.target.closest==='function'?event.target.closest('a[href]'):null;
+  if(!link)return;
+  let url;try{url=new URL(link.href)}catch{return}
+  // Only the store number (wa.me/<numero>); share links are wa.me/?text=... and never count as Contact.
+  if(url.hostname!=='wa.me'||!/^\/\d+\/?$/.test(url.pathname))return;
+  emit('contact_whatsapp',{contact_whatsapp:true});
+ });
+}
 installWrappers();
+installWhatsAppContactListener();
 init();
 })();
