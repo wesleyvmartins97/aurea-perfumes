@@ -50,7 +50,7 @@ const detailBox={innerHTML:''},modal={classList:{add:()=>{}}},pushed=[];
 const detailsContext=vm.createContext({
  CATALOG:products,productShareUrl:linkContext.getLink,
  rememberDetailReturn:()=>{},productAvailability:()=>({sellable:true,label:'SOB ENCOMENDA'}),
- productPriceHtml:()=>'<p>Preço</p>',esc:x=>String(x),
+ productPriceHtml:()=>'<p>Preço</p>',esc:x=>String(x),normalizeDispatchText:x=>String(x??''),
  document:{getElementById:id=>id==='detailBox'?detailBox:modal,querySelector:()=>null},
  pushLayer:(...args)=>pushed.push(args),encodeURIComponent,aureaLayers:[],
  valenzaNotice:msg=>{throw new Error(msg)}
